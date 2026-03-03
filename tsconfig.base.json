@@ -16,6 +16,15 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@router-test/source"]
+    "customConditions": ["@router-test/source"],
+    "baseUrl": ".",
+    "rootDir": ".",
+    "paths": {
+      ":router-test/common-constructs": [
+        "packages/common/constructs/src/index.ts"
+      ],
+      ":router-test/api": ["packages/api/src/index.ts"],
+      ":router-test/infra": ["packages/infra/src/index.ts"]
+    }
   }
 }
