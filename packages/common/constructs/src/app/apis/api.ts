@@ -24,6 +24,7 @@ import {
   Grant,
 } from 'aws-cdk-lib/aws-iam';
 import {
+  ApiIntegrations,
   IntegrationBuilder,
   RestApiIntegration,
 } from '../../core/api/utils.js';
@@ -40,10 +41,10 @@ type Operations = Procedures<AppRouter>;
  * @template TIntegrations - Map of operation names to their integrations
  */
 export interface ApiProps<
-  TIntegrations extends Record<Operations, RestApiIntegration>,
+  TIntegrations extends ApiIntegrations<Operations, RestApiIntegration>,
 > {
   /**
-   * Map of operation names to their API Gateway integrations
+   * Map of integration keys to their API Gateway integrations
    */
   integrations: TIntegrations;
 }
@@ -51,10 +52,10 @@ export interface ApiProps<
 /**
  * A CDK construct that creates and configures an AWS API Gateway REST API
  * specifically for Api.
- * @template TIntegrations - Map of operation names to their integrations
+ * @template TIntegrations - Map of integration keys to their integrations
  */
 export class Api<
-  TIntegrations extends Record<Operations, RestApiIntegration>,
+  TIntegrations extends ApiIntegrations<Operations, RestApiIntegration>,
 > extends RestApi<Operations, TIntegrations> {
   /**
    * Creates default integrations for all operations, which implement each operation as
@@ -65,6 +66,7 @@ export class Api<
    */
   public static defaultIntegrations = (scope: Construct) => {
     return IntegrationBuilder.rest({
+      pattern: 'shared',
       operations: routerToOperations(appRouter),
       defaultIntegrationOptions: {
         runtime: Runtime.NODEJS_LATEST,
@@ -89,6 +91,7 @@ export class Api<
           handler,
           integration: new LambdaIntegration(handler, {
             responseTransferMode: ResponseTransferMode.STREAM,
+            scopePermissionToMethod: false,
           }),
         };
       },
